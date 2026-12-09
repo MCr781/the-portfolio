@@ -905,9 +905,9 @@
 
   function paintChrome() {
     if (currentWorld === '') {
-      hudIndex.textContent = 'CORE 00/04';
+      hudIndex.textContent = 'PROJECT 00/04';
     } else {
-      hudIndex.textContent = 'WORLD 0' + parseInt(currentWorld, 10) + '/04';
+      hudIndex.textContent = 'PROJECT 0' + parseInt(currentWorld, 10) + '/04';
     }
     hudWorld.textContent = currentName;
     pips.forEach(function (p, i) {
@@ -927,8 +927,8 @@
     if (celebrated) { return; }
     celebrated = true;
     hud.classList.add('party');
-    hudIndex.textContent = 'ALL CLEAR';
-    hudWorld.textContent = 'هر چهار دنیا فتح شد!';
+    hudIndex.textContent = 'ALL FOUR';
+    hudWorld.textContent = 'هر چهار پروژه دیده شد!';
     pips.forEach(function (p, i) {
       setTimeout(function () { p.classList.add('win'); }, 140 * (i + 1));
     });
@@ -996,7 +996,7 @@
      which also fixes the double `blip` per world pass and the stale
      `currentWorld` that was being captured as `w.runWorld`, sending a
      run's high score into the wrong world's localStorage bucket. */
-  var THEME_SECTIONS = $$('.hero, .world, .security-banner, .manifesto, .contact, .footer');
+  var THEME_SECTIONS = $$('.intro, .services, .hero, .world, .security-banner, .manifesto, .contact, .footer');
   var themeOwner = null;
   var syncThemeQueued = false;
 
@@ -1051,7 +1051,7 @@
   syncTheme();
 
   /* ── the shared tube ────────────────────────────────── */
-  var hero = $('#hero');
+  var hero = $('#labStage');   /* the arcade cabinet: the lab section at the foot of the page */
   var cv = $('#field');
   var fx = null;
   var bfx = null;
@@ -6991,10 +6991,24 @@ function farRow(wx, rows) {
   }
 
   if (hero && cv) {
+    /* The cabinet is no longer the first thing on the page — it is the
+       lab at the foot of it — so it starts off-screen. The observer
+       used to pause the tube when it scrolled away and never woke it
+       up again: the game sat frozen behind a blinking PAUSE for the
+       whole visit, because the old hero was always on screen and the
+       branch that resumed it never had a reason to run. Now it does.
+       tubeAutoPaused remembers that WE were the ones who paused it, so
+       a pause the player pressed by hand is never overridden. */
+    var tubeAutoPaused = false;
     new IntersectionObserver(function (entries) {
-      heroVisible = entries[0].isIntersecting;
-      if (!entries[0].isIntersecting && world) {
-        setPause(true);   /* scrolled away from the tube: pause itself */
+      var vis = entries[0].isIntersecting;
+      heroVisible = vis;
+      if (!vis && world) {
+        setPause(true);          /* scrolled away from the tube: pause itself */
+        tubeAutoPaused = true;
+      } else if (vis && tubeAutoPaused) {
+        tubeAutoPaused = false;
+        if (paused) { setPause(false); }   /* and wake up when it comes back */
       }
     }, { threshold: 0 }).observe(hero);
     buildWorld();
@@ -8350,7 +8364,7 @@ if (soundOn) { ensureCtx(); blip(660, 60); setTimeout(function () { blip(990, 70
           /* short copy, matching the markup: the long sentence wrapped to
              two lines at 375px and took the row from 31px to 57px. The
              full instruction stays in the hint's aria-label. */
-          hintText.textContent = isFlipped ? 'برای بازگشت، کارتریج را بکشید' : 'برای چرخش، کارتریج را بکشید';
+          hintText.textContent = isFlipped ? 'برای دیدن کاور پیکسلی، بکشید' : 'برای بازگشت به مشخصات پروژه، بکشید';
         }
       }
     }
